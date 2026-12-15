@@ -2,7 +2,7 @@
 
 Use your Mac's mouse and keyboard on an iPhone by pushing the pointer off the edge of the screen, the way Universal Control works with an iPad.
 
-> **Status: experimental.** The core logic is tested. The Bluetooth link to a real iPhone has not been confirmed yet. See [Does it work?](#does-it-work).
+> **Status: blocked on current macOS.** Tested on macOS 26.4 (M1 MacBook Pro) with an iPhone: the phone never connects. See [Does it work?](#does-it-work).
 
 ## How it works
 
@@ -41,7 +41,13 @@ open -n "build/Duo Control.app" --args --probe AA-BB-CC-DD-EE-FF
 
 Results are written to `~/Library/Logs/DuoControl/duo-control.log`. Running `--probe` with no address lists paired devices and their addresses.
 
-Known risk: this relies on macOS's classic Bluetooth APIs (IOBluetooth). An earlier open-source project using the same technique reported that it stopped working in macOS Catalina.
+### Findings on macOS 26.4 (M1 MacBook Pro, December 2026)
+
+- Publishing the HID service record **works**.
+- Changing the Bluetooth class of device **does not**: `setClassOfDevice` returns success, but `classOfDevice()` reads back `0x000000` and the Mac keeps announcing itself as a computer.
+- Because of that, the iPhone never lists the Mac as a keyboard or mouse, and the Mac opening the HID control channel (PSM 17) to the phone times out.
+
+So a Mac alone can no longer pose as a Bluetooth keyboard and mouse to an iPhone. This matches an earlier open-source project that reported the same technique stopped working in macOS Catalina. The likely way forward is a small USB-to-Bluetooth HID dongle that the Mac drives; contributions welcome.
 
 ## Layout
 

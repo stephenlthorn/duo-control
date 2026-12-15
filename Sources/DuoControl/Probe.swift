@@ -36,7 +36,8 @@ final class Probe: NSObject, NSApplicationDelegate {
         guard !link.isConnected else { return }
         let result = IOBluetoothHostController.default()?.setClassOfDevice(
             BluetoothClassOfDevice(HIDDescriptor.classOfDevice), forTimeInterval: 30)
-        Log.write("announce as keyboard/mouse: \(result.map(Log.code) ?? "no controller")")
+        let actual = IOBluetoothHostController.default()?.classOfDevice() ?? 0
+        Log.write("announce as keyboard/mouse: \(result.map(Log.code) ?? "no controller"); class of device now \(String(format: "0x%06x", actual))")
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in self?.announce() }
     }
 
