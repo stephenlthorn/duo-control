@@ -8,5 +8,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp .build/release/DuoControl "$APP/Contents/MacOS/DuoControl"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-codesign --force --sign - "$APP"
+# Sign with an Apple Development identity if present, so macOS keeps the Bluetooth and
+# Accessibility permissions across rebuilds; otherwise fall back to ad-hoc signing.
+IDENTITY=$(security find-identity -v -p codesigning | awk -F\" '/Apple Development/ {print $2; exit}')
+codesign --force --sign "${IDENTITY:--}" "$APP"
 echo "Built $APP"
